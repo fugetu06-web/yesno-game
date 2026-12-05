@@ -187,6 +187,7 @@ button:disabled{cursor:not-allowed}
 .segs{display:flex;gap:8px}
 .segs button{flex:1 1 0;min-height:48px;border:3px solid var(--edge);border-radius:14px;font-weight:800;background:var(--card);white-space:nowrap;padding:0 6px}
 .segs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tlrow{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:8px}.tlrow .field{text-align:center;font-size:18px}
 .wait{display:flex;align-items:center;gap:12px;padding:16px 20px;font-weight:800}
 .rulebox{padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:14px}
 .rulebox span{display:flex;gap:6px;align-items:center}.rulebox i{font-style:normal;color:var(--sub)}
@@ -201,6 +202,8 @@ button:disabled{cursor:not-allowed}
     <div><span class="lbl">1ラウンドの質問数</span><div class="segs" id="maxSeg"><button data-v="10">10問</button><button data-v="20">20問</button><button data-v="30">30問</button></div></div>
     <div><span class="lbl">お手つき（外していい回数）</span><div class="segs" id="missSeg"><button data-v="1">1回</button><button data-v="2">2回</button><button data-v="3">3回</button><button data-v="0">制限なし</button></div>
      <p class="note" style="margin-top:6px" id="missNote"></p></div>
+    <div><label class="lbl" for="qTimeIn">質問の制限時間（秒）</label><div class="tlrow"><input class="field" id="qTimeIn" type="number" inputmode="numeric" min="10" max="300" step="5" placeholder="なし"><div class="segs" id="qtSeg"><button data-v="0">なし</button><button data-v="30">30</button><button data-v="60">60</button></div></div>
+     <p class="note" style="margin-top:6px" id="qTimeNote"></p></div>
     <div><label class="lbl" for="firstHost">最初の出題者</label><select class="field" id="firstHost"></select></div>
     <button class="btn y" id="startBtn">ゲームをはじめる</button>
     <p class="note" id="startNote"></p>
@@ -277,6 +280,11 @@ button:disabled{cursor:not-allowed}
 .turnban h2{font-size:clamp(20px,2.6vw,26px)}
 .turnban p{margin:2px 0 0;font-size:14px;color:var(--sub);font-weight:700}
 .turnban .act{margin-left:auto}
+.tmr{position:relative;width:60px;height:60px;flex:none;display:grid;place-items:center}
+.tmr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.tmr circle{fill:none;stroke-width:5}.tmr .bg{stroke:var(--soft)}.tmr .fg{stroke:var(--ink);stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .5s linear}
+.tmr b{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-size:20px;position:relative}
+.tmr.low .fg{stroke:var(--no)}.tmr.low b{color:var(--no)}.turnban.me .tmr .bg{stroke:rgba(0,0,0,.15)}.turnban.me .tmr .fg{stroke:#141414}.turnban.me .tmr.low .fg{stroke:var(--no)}
 .turnban.me{background:var(--y);color:#141414;border-color:#141414;animation:nudge .5s}.turnban.me p{color:#141414}
 @keyframes nudge{30%{transform:scale(1.025)}}
 .compose{padding:14px;display:grid;gap:10px}
@@ -298,7 +306,7 @@ button:disabled{cursor:not-allowed}
 .statecard p{margin:2px 0 0;font-size:14px;color:var(--sub);font-weight:700}
 </style>
   <div class="mainc">
-   <div class="card turnban hide" id="turnBan"><div class="av" id="turnAv"></div><div><h2 id="turnH"></h2><p id="turnP"></p></div></div>
+   <div class="card turnban hide" id="turnBan"><div class="av" id="turnAv"></div><div style="flex:1;min-width:0"><h2 id="turnH"></h2><p id="turnP"></p></div><div class="tmr hide" id="tmr" role="timer" aria-live="off"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="tmrArc"/></svg><b id="tmrTxt"></b></div></div>
 
    <div class="card compose hide" id="compose">
     <div class="mode" role="group" aria-label="送る種類"><button id="mQ" aria-pressed="true">質問する <small id="mQs"></small></button><button id="mA" class="a" aria-pressed="false">答える <small id="mAs"></small></button></div>
@@ -351,9 +359,11 @@ button:disabled{cursor:not-allowed}
 </style>
    <div class="card setup hide" id="setup">
     <h2>お題を決めよう</h2>
-    <p class="note">お題はほかの人には見えません。ジャンルはみんなへのヒントとして表示されます。</p>
+    <p class="note">ジャンルはみんなへのヒントとして表示されます。お題をみんなに見せるかどうかも選べます。</p>
     <div><span class="lbl">ジャンル</span><div class="cats" id="cats"></div></div>
     <div><label class="lbl" for="secretIn">お題</label><div class="secretrow"><input class="field" id="secretIn" maxlength="30" placeholder="例：ペンギン" autocomplete="off" enterkeyhint="done"><button class="btn ghost" id="randBtn">おまかせ</button></div></div>
+    <div><span class="lbl">お題をみんなに</span><div class="segs" id="openSeg"><button data-v="0">見せない</button><button data-v="1">見せる</button></div>
+     <p class="note" style="margin-top:6px" id="openNote"></p></div>
     <button class="btn y" id="goBtn">これで出題する</button>
    </div>
    <div class="card tips hide" id="tips"><h3>上手な質問のコツ</h3><ul>
@@ -534,7 +544,7 @@ const ID_=v=>typeof v==='string'&&/^[A-Za-z0-9_.:@+~-]{1,80}$/.test(v)?v:'';
 function cleanRoom(r){r=r&&typeof r==='object'?r:{};const sc={};
   if(r.scores&&typeof r.scores==='object')for(const k of Object.keys(r.scores).slice(0,60))if(ID_(k))sc[k]=N_(r.scores[k],0,9999,0);
   return {owner:ID_(r.owner),host:ID_(r.host),round:N_(r.round,0,9999,0),skip:N_(r.skip,0,99999,0),status:ONE(r.status,['lobby','setup','playing','over'])||'lobby',
-    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup'])||'',scores:sc,lock:r.lock===true}}
+    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup'])||'',scores:sc,lock:r.lock===true,qTime:(t=>t>=10?t:0)(N_(r.qTime,0,300,0)),turnKey:S_(r.turnKey,60),turnEnd:N_(r.turnEnd,0,1e15,0),openAns:S_(r.openAns,30)}}
 const cleanQ=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,80),ans:ONE(d.ans,['yes','no','part','unk']),note:S_(d.note,60),at:N_(d.at,0,1e15,0)});
 const cleanG=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,40),res:ONE(d.res,['ok','ng']),at:N_(d.at,0,1e15,0)});
 const cleanR=d=>({round:N_(d.round,0,9999,0),host:ID_(d.host),answer:S_(d.answer,30),category:S_(d.category,20),endReason:ONE(d.endReason,['all','close','giveup'])||''});
@@ -596,7 +606,7 @@ function allowed(u,op){
     if(op.k!=='update')return false;
     const keys=Object.keys(op.d);
     if(u===r.owner||u===r.host)return true;
-    return r.status==='over'&&keys.every(k=>['host','round','status','skip','category','reveal','endReason','updatedAt'].includes(k))&&op.d.host===u&&op.d.status==='setup';
+    return r.status==='over'&&keys.every(k=>['host','round','status','skip','category','reveal','endReason','updatedAt','openAns','turnKey','turnEnd'].includes(k))&&op.d.host===u&&op.d.status==='setup';
   }
   if(parts.length!==4)return false;
   const [, , col,id]=parts,d=op.d||{};
@@ -710,7 +720,7 @@ function lostHost(){
 function rejoinPlayer(c){const ref=db.doc(`rooms/${c}/players/${uid}`);ref.get().then(p=>ref.set({name:me.name,av:me.av,online:true,at:p.exists?(p.data().at||Date.now()):Date.now()})).catch(()=>{})}
 
 let me=store.get('yn-me')||{name:'',av:Math.floor(Math.random()*12)};
-let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='なんでも',maxSel=20,missSel=2,peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
+let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='なんでも',maxSel=20,missSel=2,qTimeSel=0,openSel=false,timerWrite='',timerFire='',curT={key:'',on:false},peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function banner(t){$('bannerTxt').textContent=t||'';$('banner').classList.toggle('hide',!t)}
@@ -826,9 +836,15 @@ function stateOf(){
 /* ---------- lobby ---------- */
 $('maxSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){maxSel=+b.dataset.v;render()}});
 $('missSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){missSel=+b.dataset.v;render()}});
+$('qtSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;qTimeSel=+b.dataset.v;$('qTimeIn').value=qTimeSel||'';render()});
+$('qTimeIn').addEventListener('input',()=>{const v=Math.floor(+$('qTimeIn').value);qTimeSel=v>=10?Math.min(300,v):0;render()});
+$('qTimeIn').addEventListener('change',()=>{$('qTimeIn').value=qTimeSel||''});
+$('openSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;openSel=b.dataset.v==='1';renderOpen()});
+function renderOpen(){for(const b of $('openSeg').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===openSel);$('openNote').textContent=openSel?'お題がみんなの札に表示されます。観戦や練習、答えを知った上で質問を楽しむときに。':'お題を知っているのは出題者だけです（ふつうのルール）。'}
+renderOpen();
 $('startBtn').addEventListener('click',async()=>{
   if(busy)return;busy=true;
-  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,category:'',reveal:'',endReason:''})}catch(e){toast('はじめられませんでした')}
+  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,qTime:qTimeSel,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('はじめられませんでした')}
   busy=false;
 });
 
@@ -843,7 +859,7 @@ $('goBtn').addEventListener('click',async()=>{
   const a=$('secretIn').value.trim();if(!a){$('secretIn').focus();toast('お題を入れてください');return}
   if(busy)return;busy=true;
   try{await secretRef().set({answer:a,round:room.round});secret=a;secretFor=code+':'+room.round;
-    await upd({status:'playing',category:cat==='なんでも'?'':cat});$('secretIn').value='';peek=false}catch(e){toast('保存できませんでした')}
+    await upd({status:'playing',category:cat==='なんでも'?'':cat,openAns:openSel?a:''});$('secretIn').value='';peek=false}catch(e){toast('保存できませんでした')}
   busy=false;
 });
 $('peekBtn').addEventListener('click',e=>{e.stopPropagation();peek=true;render()});
@@ -906,7 +922,7 @@ $('closeBtn').addEventListener('click',()=>{if(!busy)endRound('close').catch(()=
 /* ---------- 次のラウンド ---------- */
 async function nextRound(h){
   if(busy)return;busy=true;
-  try{await upd({host:h,round:(room.round||0)+1,status:'setup',skip:0,category:'',reveal:'',endReason:''})}catch(e){toast('次に進めませんでした')}
+  try{await upd({host:h,round:(room.round||0)+1,status:'setup',skip:0,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('次に進めませんでした')}
   busy=false;
 }
 let nextPicked='';$('nextHost').addEventListener('change',()=>{nextPicked=code+':'+room?.round});
@@ -927,10 +943,10 @@ function render(){
   /* 札 */
   $('rTag').textContent='ラウンド '+room.round;
   $('hostTag').textContent='出題者：'+pName(room.host);
-  const show=ended||(isHost&&secret&&peek);
+  const pub=!ended&&!!room.openAns,show=ended||(isHost&&secret&&peek)||pub;
   $('flip').classList.toggle('open',!!show);
-  $('ansTxt').textContent=ended?(room.reveal||'？'):secret;
-  $('backCap').textContent=ended?'こたえ':'あなたのお題';
+  $('ansTxt').textContent=ended?(room.reveal||'？'):isHost?(secret||room.openAns):room.openAns;
+  $('backCap').textContent=ended?'こたえ':pub?'みんなに公開中のお題':'あなたのお題';
   $('peekBtn').classList.toggle('hide',!(isHost&&secret&&!ended));
   $('hideBtn').classList.toggle('hide',!(isHost&&secret&&!ended&&peek));
   $('remBig').innerHTML=`${S.left}<small>問のこり</small>`;
@@ -968,7 +984,15 @@ function render(){
   $('turnBan').classList.toggle('hide',!th);$('turnBan').classList.toggle('me',hot);
   $('turnH').textContent=th;$('turnP').textContent=tp;$('turnAv').innerHTML=tav?avSvg(pAv(tav)):'';
   if(hot&&!lastTurnMe){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){};if(mode!=='q'&&!$('askIn').value)mode='q'}
+  if(lastTurnMe&&!hot&&st==='playing'&&(room.skip||0)>(render.sk??99)&&!S.pendQ)toast('時間切れ！次の人の番です');
+  render.sk=room.skip||0;
   lastTurnMe=hot;
+  /* 制限時間：部屋をつくった人のブラウザが番の切り替えを管理する */
+  const tkey=room.round+':'+S.used+':'+(room.skip||0);
+  const tOn=st==='playing'&&room.qTime>0&&!S.pendQ&&S.left>0&&!!S.turn;
+  curT={key:tkey,on:tOn&&room.turnKey===tkey&&room.turnEnd>0,turn:S.turn,owner:isOwner};
+  if(isOwner&&tOn&&room.turnKey!==tkey&&timerWrite!==tkey){timerWrite=tkey;upd({turnKey:tkey,turnEnd:Date.now()+room.qTime*1000}).catch(()=>{timerWrite=''})}
+  tick();
   /* パネル */
   $('setup').classList.toggle('hide',!(st==='setup'&&isHost));
   $('tips').classList.toggle('hide',!(st==='setup'&&!isHost));
@@ -1031,6 +1055,8 @@ function renderLobby(everyone,isOwner){
   $('lobbySet').classList.toggle('hide',!isOwner);$('lobbyWait').classList.toggle('hide',isOwner);
   for(const b of $('maxSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===maxSel);
   for(const b of $('missSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===missSel);
+  for(const b of $('qtSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===qTimeSel);
+  $('qTimeNote').textContent=qTimeSel?`1人${qTimeSel}秒以内に質問。時間切れになると次の人の番になります。`:'制限時間なし。10〜300秒で入力できます。';
   $('missNote').textContent=missSel?`回答を${missSel}回外すと、そのラウンドは脱落です。`:'何回外しても脱落しません。';
   const cur=$('firstHost').value;$('firstHost').innerHTML=everyone.map(p=>`<option value="${esc(p)}">${esc(pName(p))}${p===uid?'（自分）':''}</option>`).join('');$('firstHost').value=everyone.includes(cur)?cur:uid;
   $('startBtn').disabled=everyone.length<2||!canWrite;
@@ -1110,6 +1136,15 @@ function renderHist(){
       <div class="rbody">${rows||'<p class="note">'+(q?'一致する質問はありません':'質問はありません')+'</p>'}${hiddenG?`<p class="hsub">ほかの人の回答 ${hiddenG}件はラウンド終了後に公開されます</p>`:''}</div></details>`}).join('');
   $('histList').innerHTML=blocks||`<p class="note" style="text-align:center;padding:24px 0">${q?'見つかりませんでした':'まだ記録がありません'}</p>`;
 }
+function tick(){
+  const el=$('tmr');if(!room||!curT.on){el.classList.add('hide');return}
+  const left=Math.max(0,(room.turnEnd-Date.now())/1000),sec=Math.ceil(left);
+  el.classList.remove('hide');el.classList.toggle('low',sec<=10);
+  $('tmrTxt').textContent=sec;$('tmrArc').style.strokeDashoffset=119.4*(1-Math.min(1,left/(room.qTime||1)));
+  if(curT.owner&&left<=0&&timerFire!==curT.key){timerFire=curT.key;const who=curT.turn;
+    upd({skip:(room.skip||0)+1}).then(()=>toast((who===uid?'あなた':pName(who))+'の時間切れ。次の人の番です')).catch(()=>{timerFire=''})}
+}
+setInterval(tick,250);
 function confetti(){
   const c=$('conf'),cols=['#FFD400','#1F5BFF','#FF3B30','#2EC4B6','#FF5C8A'];
   c.innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*5)]};animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
