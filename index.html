@@ -158,7 +158,7 @@ button:disabled{cursor:not-allowed}
 </style>
 <section id="vHow" class="how hide" aria-labelledby="howT">
  <h2 id="howT">あそびかた</h2>
- <div class="card step"><div class="ic" style="background:#141414;color:var(--y)">？</div><h3>お題を決める</h3><p>出題者が「もの」を1つ決めます。思いつかなければ「おまかせ」で。お題は出題者にしか見えません。</p></div>
+ <div class="card step"><div class="ic" style="background:#141414;color:var(--y)">？</div><h3>お題と答えを決める</h3><p>出題者がお題（例：動物）と答え（例：ペンギン）を決めます。お題はみんなに見せても、ひみつにしてもOK。答えは出題者だけの秘密です。</p></div>
  <div class="card step"><div class="ic" style="background:var(--yes)">○</div><h3>順番に1問ずつ質問</h3><p>はい・いいえで答えられる質問を。出題者は ○ ✕ のほか「条件つき」で返して、補足の説明も書けます。</p></div>
  <div class="card step"><div class="ic" style="background:var(--no)">✕</div><h3>答えは1人ずつ</h3><p>わかったらいつでも回答を送信。中身はほかの人には見えず、出題者が1人ずつ判定します。外れたら「お手つき」。</p></div>
  <div class="card step"><div class="ic" style="background:var(--y);color:#141414">★</div><h3>チーム戦と個人戦</h3><p>チーム戦は出題者1人 vs 回答者みんな。決めた人数が正解したら回答者チームの勝ち。個人戦は早く当てた人ほど高得点。</p></div>
@@ -270,7 +270,7 @@ button:disabled{cursor:not-allowed}
    <div class="card stage" id="stage">
     <div class="stagetop"><span class="rtag" id="rTag">ラウンド 1</span><span class="htag" id="hostTag"></span></div>
     <div class="flip" id="flip"><div class="flip-in">
-      <div class="face front"><span class="cap">お題</span><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M22 40c0-17 13-29 29-29s29 12 29 27c0 12-7 18-16 23-7 4-10 8-10 15v5" fill="none" stroke="#141414" stroke-width="24" stroke-linecap="round"/><path d="M22 40c0-17 13-29 29-29s29 12 29 27c0 12-7 18-16 23-7 4-10 8-10 15v5" fill="none" stroke="#FFD400" stroke-width="13" stroke-linecap="round"/><circle cx="54" cy="113" r="12" fill="#FFD400" stroke="#141414" stroke-width="5"/></svg><button class="peek hide" id="peekBtn">押してお題を見る</button></div>
+      <div class="face front"><span class="cap">答え</span><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M22 40c0-17 13-29 29-29s29 12 29 27c0 12-7 18-16 23-7 4-10 8-10 15v5" fill="none" stroke="#141414" stroke-width="24" stroke-linecap="round"/><path d="M22 40c0-17 13-29 29-29s29 12 29 27c0 12-7 18-16 23-7 4-10 8-10 15v5" fill="none" stroke="#FFD400" stroke-width="13" stroke-linecap="round"/><circle cx="54" cy="113" r="12" fill="#FFD400" stroke="#141414" stroke-width="5"/></svg><button class="peek hide" id="peekBtn">押して答えを見る</button></div>
       <div class="face back"><span class="cap" id="backCap">こたえ</span><span class="a" id="ansTxt"></span><button class="peek hide" id="hideBtn">かくす</button></div>
     </div></div>
     <div class="cnt"><div class="big" id="remBig"></div><div class="catt" id="catTxt"></div></div>
@@ -366,12 +366,12 @@ button:disabled{cursor:not-allowed}
 .tips li b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--yes);font-size:14px}
 </style>
    <div class="card setup hide" id="setup">
-    <h2>お題を決めよう</h2>
-    <p class="note">ジャンルはみんなへのヒントとして表示されます。お題をみんなに見せるかどうかも選べます。</p>
-    <div><span class="lbl">ジャンル</span><div class="cats" id="cats"></div></div>
-    <div><label class="lbl" for="secretIn">お題</label><div class="secretrow"><input class="field" id="secretIn" maxlength="30" placeholder="例：ペンギン" autocomplete="off" enterkeyhint="done"><button class="btn ghost" id="randBtn">おまかせ</button></div></div>
-    <div><span class="lbl">お題をみんなに</span><div class="segs" id="openSeg"><button data-v="0">見せない</button><button data-v="1">見せる</button></div>
+    <h2>出題しよう</h2>
+    <p class="note">お題はみんなへのヒント、答えは出題者だけの秘密です。</p>
+    <div><span class="lbl">お題</span><div class="cats" id="cats"></div><input class="field" id="themeIn" maxlength="20" placeholder="自由に入力もできます（例：学校にあるもの）" autocomplete="off" style="margin-top:10px"></div>
+    <div><span class="lbl">お題をみんなに</span><div class="segs" id="openSeg"><button data-v="1">見せる</button><button data-v="0">ひみつにする</button></div>
      <p class="note" style="margin-top:6px" id="openNote"></p></div>
+    <div><label class="lbl" for="secretIn">答え（ほかの人には見えません）</label><div class="secretrow"><input class="field" id="secretIn" maxlength="30" placeholder="例：ペンギン" autocomplete="off" enterkeyhint="done"><button class="btn ghost" id="randBtn">おまかせ</button></div></div>
     <button class="btn y" id="goBtn">これで出題する</button>
    </div>
    <div class="card tips hide" id="tips"><h3>上手な質問のコツ</h3><ul>
@@ -552,7 +552,7 @@ const ID_=v=>typeof v==='string'&&/^[A-Za-z0-9_.:@+~-]{1,80}$/.test(v)?v:'';
 function cleanRoom(r){r=r&&typeof r==='object'?r:{};const sc={};
   if(r.scores&&typeof r.scores==='object')for(const k of Object.keys(r.scores).slice(0,60))if(ID_(k))sc[k]=N_(r.scores[k],0,9999,0);
   return {owner:ID_(r.owner),host:ID_(r.host),round:N_(r.round,0,9999,0),skip:N_(r.skip,0,99999,0),status:ONE(r.status,['lobby','setup','playing','over'])||'lobby',
-    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup','win','lose'])||'',scores:sc,lock:r.lock===true,mode:r.mode==='solo'?'solo':(r.mode==='team'?'team':'solo'),need:N_(r.need,0,99,0),qTime:(t=>t>=10?t:0)(N_(r.qTime,0,300,0)),turnKey:S_(r.turnKey,60),turnEnd:N_(r.turnEnd,0,1e15,0),openAns:S_(r.openAns,30)}}
+    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup','win','lose'])||'',scores:sc,lock:r.lock===true,mode:r.mode==='solo'?'solo':(r.mode==='team'?'team':'solo'),need:N_(r.need,0,99,0),qTime:(t=>t>=10?t:0)(N_(r.qTime,0,300,0)),turnKey:S_(r.turnKey,60),turnEnd:N_(r.turnEnd,0,1e15,0),catHidden:r.catHidden===true}}
 const cleanQ=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,80),ans:ONE(d.ans,['yes','no','part','unk']),note:S_(d.note,60),at:N_(d.at,0,1e15,0)});
 const cleanG=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,40),res:ONE(d.res,['ok','ng']),at:N_(d.at,0,1e15,0)});
 const cleanR=d=>({round:N_(d.round,0,9999,0),host:ID_(d.host),answer:S_(d.answer,30),category:S_(d.category,20),endReason:ONE(d.endReason,['all','close','giveup','win','lose'])||''});
@@ -616,7 +616,7 @@ function allowed(u,op){
     if(u===r.owner||u===r.host)return true;
     /* 自分の番の人は「パス」で番を次に回せる */
     if(r.status==='playing'&&keys.every(k=>k==='skip'||k==='updatedAt')&&op.d.skip===(r.skip||0)+1){try{return stateOf().turn===u}catch(e){return false}}
-    return r.status==='over'&&keys.every(k=>['host','round','status','skip','category','reveal','endReason','updatedAt','openAns','turnKey','turnEnd'].includes(k))&&op.d.host===u&&op.d.status==='setup';
+    return r.status==='over'&&keys.every(k=>['host','round','status','skip','category','reveal','endReason','updatedAt','catHidden','turnKey','turnEnd'].includes(k))&&op.d.host===u&&op.d.status==='setup';
   }
   if(parts.length!==4)return false;
   const [, , col,id]=parts,d=op.d||{};
@@ -730,7 +730,7 @@ function lostHost(){
 function rejoinPlayer(c){const ref=db.doc(`rooms/${c}/players/${uid}`);ref.get().then(p=>ref.set({name:me.name,av:me.av,online:true,at:p.exists?(p.data().at||Date.now()):Date.now()})).catch(()=>{})}
 
 let me=store.get('yn-me')||{name:'',av:Math.floor(Math.random()*12)};
-let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='なんでも',maxSel=20,missSel=2,qTimeSel=0,openSel=false,modeSel='team',needSel=0,timerWrite='',timerFire='',curT={key:'',on:false},peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
+let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='',secretTheme='',maxSel=20,missSel=2,qTimeSel=0,openSel=true,modeSel='team',needSel=0,timerWrite='',timerFire='',curT={key:'',on:false},peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function banner(t){$('bannerTxt').textContent=t||'';$('banner').classList.toggle('hide',!t)}
@@ -822,7 +822,7 @@ const secretRef=()=>db.doc(`data/users/${uid}/s-${code}`);
 async function loadSecret(){
   if(!room||room.host!==uid){secret='';secretFor='';return}
   const k=code+':'+room.round;if(secretFor===k)return;secretFor=k;
-  try{const s=await secretRef().get();secret=s.exists&&s.data().round===room.round?String(s.data().answer||''):''}catch(e){}
+  try{const s=await secretRef().get();const ok=s.exists&&s.data().round===room.round;secret=ok?String(s.data().answer||''):'';secretTheme=ok?String(s.data().theme||''):''}catch(e){}
   render();
 }
 const upd=o=>db.doc('rooms/'+code).update({...o,updatedAt:Date.now()});
@@ -854,26 +854,28 @@ $('qtSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(
 $('qTimeIn').addEventListener('input',()=>{const v=Math.floor(+$('qTimeIn').value);qTimeSel=v>=10?Math.min(300,v):0;render()});
 $('qTimeIn').addEventListener('change',()=>{$('qTimeIn').value=qTimeSel||''});
 $('openSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;openSel=b.dataset.v==='1';renderOpen()});
-function renderOpen(){for(const b of $('openSeg').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===openSel);$('openNote').textContent=openSel?'お題がみんなの札に表示されます。観戦や練習、答えを知った上で質問を楽しむときに。':'お題を知っているのは出題者だけです（ふつうのルール）。'}
+function renderOpen(){for(const b of $('openSeg').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===openSel);$('openNote').textContent=openSel?'お題（例：動物）がみんなに表示されます。答えは秘密のままです。':'お題も「ひみつ」と表示され、ラウンドの最後に公開されます。'}
 renderOpen();
 $('startBtn').addEventListener('click',async()=>{
   if(busy)return;busy=true;
-  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,qTime:qTimeSel,mode:modeSel,need:needSel,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('はじめられませんでした')}
+  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,qTime:qTimeSel,mode:modeSel,need:needSel,category:'',reveal:'',endReason:'',catHidden:false,turnKey:'',turnEnd:0})}catch(e){toast('はじめられませんでした')}
   busy=false;
 });
 
 /* ---------- setup ---------- */
 $('cats').innerHTML=Object.keys(CATS).map(k=>`<button data-c="${esc(k)}">${esc(k)}</button>`).join('');
-$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;renderCats()});
-function renderCats(){for(const b of $('cats').children)b.setAttribute('aria-pressed',b.dataset.c===cat)}
+$('themeIn').addEventListener('input',()=>{cat=$('themeIn').value.trim();renderCats()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c==='なんでも'?'':b.dataset.c;$('themeIn').value=cat;renderCats()});
+function renderCats(){for(const b of $('cats').children)b.setAttribute('aria-pressed',b.dataset.c===(cat||'なんでも'))}
 renderCats();
-$('randBtn').addEventListener('click',()=>{const l=CATS[cat];let v;do{v=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&v===$('secretIn').value);$('secretIn').value=v});
+$('randBtn').addEventListener('click',()=>{if(cat&&!CATS[cat])toast('このお題の答えは自分で考えてね。今回は全体からえらびました');const l=CATS[cat]||CATS['なんでも'];let v;do{v=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&v===$('secretIn').value);$('secretIn').value=v});
 $('secretIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('goBtn').click()});
 $('goBtn').addEventListener('click',async()=>{
-  const a=$('secretIn').value.trim();if(!a){$('secretIn').focus();toast('お題を入れてください');return}
+  const a=$('secretIn').value.trim();if(!a){$('secretIn').focus();toast('答えを入れてください');return}
   if(busy)return;busy=true;
-  try{await secretRef().set({answer:a,round:room.round});secret=a;secretFor=code+':'+room.round;
-    await upd({status:'playing',category:cat==='なんでも'?'':cat,openAns:openSel?a:''});$('secretIn').value='';peek=false}catch(e){toast('保存できませんでした')}
+  const th=$('themeIn').value.trim().slice(0,20);
+  try{await secretRef().set({answer:a,theme:th,round:room.round});secret=a;secretTheme=th;secretFor=code+':'+room.round;
+    await upd({status:'playing',category:openSel?th:'',catHidden:!openSel&&!!th});$('secretIn').value='';$('themeIn').value='';cat='';renderCats();peek=false}catch(e){toast('保存できませんでした')}
   busy=false;
 });
 $('peekBtn').addEventListener('click',e=>{e.stopPropagation();peek=true;render()});
@@ -919,14 +921,14 @@ async function judge(a){
 }
 async function endRound(reason){
   const S=stateOf();const fails=S.players.filter(p=>!S.per[p].ok).length;
-  const o={status:'over',reveal:secret||'？',endReason:reason};
+  const o={status:'over',reveal:secret||'？',endReason:reason};if(room.catHidden){o.category=secretTheme;o.catHidden=false}
   if(S.team){if(reason==='close')o.endReason=reason='lose';const sc={};
     if(reason==='win')for(const p of S.players)sc[p]=((room.scores||{})[p]||0)+1;
     else if(reason==='lose')sc[room.host]=((room.scores||{})[room.host]||0)+Math.max(1,S.target);
     if(Object.keys(sc).length)o.scores=sc}
   else if(reason!=='giveup'&&fails)o.scores={[room.host]:((room.scores||{})[room.host]||0)+fails};
   await upd(o);
-  db.doc(`rooms/${code}/rounds/${room.round}`).set({round:room.round,host:room.host,answer:secret,category:room.category||'',endReason:reason,at:Date.now()}).catch(()=>{});
+  db.doc(`rooms/${code}/rounds/${room.round}`).set({round:room.round,host:room.host,answer:secret,category:room.catHidden?secretTheme:(room.category||''),endReason:reason,at:Date.now()}).catch(()=>{});
 }
 $('ansGrid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)judge(b.dataset.a)});
 document.addEventListener('keydown',e=>{
@@ -943,7 +945,7 @@ $('closeBtn').addEventListener('click',()=>{if(!busy)endRound('close').catch(()=
 /* ---------- 次のラウンド ---------- */
 async function nextRound(h){
   if(busy)return;busy=true;
-  try{await upd({host:h,round:(room.round||0)+1,status:'setup',skip:0,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('次に進めませんでした')}
+  try{await upd({host:h,round:(room.round||0)+1,status:'setup',skip:0,category:'',reveal:'',endReason:'',catHidden:false,turnKey:'',turnEnd:0})}catch(e){toast('次に進めませんでした')}
   busy=false;
 }
 let nextPicked='';$('nextHost').addEventListener('change',()=>{nextPicked=code+':'+room?.round});
@@ -964,14 +966,14 @@ function render(){
   /* 札 */
   $('rTag').textContent='ラウンド '+room.round;
   $('hostTag').textContent='出題者：'+pName(room.host);
-  const pub=!ended&&!!room.openAns,show=ended||(isHost&&secret&&peek)||pub;
+  const show=ended||(isHost&&secret&&peek);
   $('flip').classList.toggle('open',!!show);
-  $('ansTxt').textContent=ended?(room.reveal||'？'):isHost?(secret||room.openAns):room.openAns;
-  $('backCap').textContent=ended?'こたえ':pub?'みんなに公開中のお題':'あなたのお題';
+  $('ansTxt').textContent=ended?(room.reveal||'？'):secret;
+  $('backCap').textContent=ended?'こたえ':'あなたの答え';
   $('peekBtn').classList.toggle('hide',!(isHost&&secret&&!ended));
   $('hideBtn').classList.toggle('hide',!(isHost&&secret&&!ended&&peek));
   $('remBig').innerHTML=`${S.left}<small>問のこり</small>`;
-  $('catTxt').innerHTML=st==='setup'?'':`ジャンル<br><b>${esc(room.category||'なんでも')}</b>`;
+  $('catTxt').innerHTML=st==='setup'?'':`お題<br><b>${esc(room.catHidden?(isHost&&secretTheme?secretTheme+'（ひみつ）':'ひみつ'):(room.category||'なんでも'))}</b>`;
   $('lamps').style.gridTemplateColumns=`repeat(${S.max>20?15:10},minmax(0,1fr))`;
   $('lamps').innerHTML=Array.from({length:S.max},(_,i)=>{const q=S.list[i];return `<span class="lamp ${q?(q.ans||'pend'):''}">${q&&q.ans?QA[q.ans]?.[0]||'':''}</span>`}).join('');
   /* プレイヤー */
@@ -994,7 +996,7 @@ function render(){
   const canGuess=st==='playing'&&!isHost&&!mine.ok&&!mine.out&&!mine.pend;
   /* 見出し */
   let th='',tp='',tav=null,hot=false;
-  if(st==='setup'){tav=room.host;th=isHost?'あなたが出題者です':pName(room.host)+'がお題を考え中';tp=isHost?'お題を決めてスタートしましょう':'そのあいだに質問を考えておこう'}
+  if(st==='setup'){tav=room.host;th=isHost?'あなたが出題者です':pName(room.host)+'が出題の準備中';tp=isHost?'お題と答えを決めてスタートしましょう':'そのあいだに質問を考えておこう'}
   else if(st==='playing'){
     if(isHost){const n=nextItem(S).length;tav=S.turn||room.host;th=n?`返事待ちが ${n}件`:S.left?(S.turn?pName(S.turn)+'の質問を待っています':'質問できる人がいません'):'質問を使い切りました';tp=n?'○ ✕ などの札で返事をしましょう':S.left?'質問や回答が届いたら、ここに出ます':'最後の回答を受け付けています'}
     else if(mine.ok){tav=uid;th='正解しました！';tp=`${mine.rank+1}番目の正解。ほかの人を見守ろう`}
@@ -1096,7 +1098,7 @@ function renderLobby(everyone,isOwner){
 function renderLog(S,isHost,ended){
   const items=[...S.list.map((q,i)=>({k:'q',n:i+1,...q})),...S.G.map(g=>({k:'g',...g}))].sort((a,b)=>a.at-b.at);
   $('logCnt').textContent=`質問 ${S.used}/${S.max}　回答 ${S.G.length}`;
-  if(!items.length){$('log').innerHTML=`<li class="empty"><svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 50l-6 10 16-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>${room.status==='setup'?'お題が決まったら、ここに質問と返事が並びます':'最初の質問を待っています'}</li>`;return}
+  if(!items.length){$('log').innerHTML=`<li class="empty"><svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="40" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 50l-6 10 16-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>${room.status==='setup'?'出題されたら、ここに質問と返事が並びます':'最初の質問を待っています'}</li>`;return}
   const fresh=[];
   $('log').innerHTML=items.map(x=>{
     const res=x.k==='q'?x.ans:x.res,isNew=res&&!seen.has(x.id)&&loaded;if(res)seen.add(x.id);if(isNew)fresh.push(x);
@@ -1115,7 +1117,7 @@ function renderEnd(S,everyone,isHost,isOwner,ended,scores){
   if(!ended){$('endWrap').classList.add('hide');$('reopenEnd').classList.add('hide');return}
   if(lastEndKey!==endKey){lastEndKey=endKey;endHidden=false;if(loaded&&S.okOrder.length)confetti()}
   $('endWrap').classList.toggle('hide',endHidden);$('reopenEnd').classList.toggle('hide',!endHidden);
-  $('endKick').textContent='ラウンド '+room.round+' おわり';
+  $('endKick').textContent='ラウンド '+room.round+' おわり'+(room.category?'　お題：'+room.category:'');
   const n=S.okOrder.length;
   $('endH').textContent=S.team&&room.endReason!=='giveup'?(room.endReason==='win'?'回答者チームの勝ち！':'出題者の勝ち！'):room.endReason==='giveup'?'答えが公開されました':n===0?'だれも当てられず！':n===S.players.length?'全員正解！':`${n}人が正解！`;
   $('endAns').textContent=room.reveal||'？';
