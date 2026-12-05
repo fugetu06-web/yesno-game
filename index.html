@@ -161,7 +161,7 @@ button:disabled{cursor:not-allowed}
  <div class="card step"><div class="ic" style="background:#141414;color:var(--y)">？</div><h3>お題を決める</h3><p>出題者が「もの」を1つ決めます。思いつかなければ「おまかせ」で。お題は出題者にしか見えません。</p></div>
  <div class="card step"><div class="ic" style="background:var(--yes)">○</div><h3>順番に1問ずつ質問</h3><p>はい・いいえで答えられる質問を。出題者は ○ ✕ のほか「条件つき」で返して、補足の説明も書けます。</p></div>
  <div class="card step"><div class="ic" style="background:var(--no)">✕</div><h3>答えは1人ずつ</h3><p>わかったらいつでも回答を送信。中身はほかの人には見えず、出題者が1人ずつ判定します。外れたら「お手つき」。</p></div>
- <div class="card step"><div class="ic" style="background:var(--y);color:#141414">★</div><h3>早く当てるほど高得点</h3><p>1番に正解で3点、2番で2点、3番からは1点。当てられなかった人の数だけ出題者に点が入ります。</p></div>
+ <div class="card step"><div class="ic" style="background:var(--y);color:#141414">★</div><h3>チーム戦と個人戦</h3><p>チーム戦は出題者1人 vs 回答者みんな。決めた人数が正解したら回答者チームの勝ち。個人戦は早く当てた人ほど高得点。</p></div>
 </section>
 
 <!-- ============ ROOM ============ -->
@@ -199,6 +199,9 @@ button:disabled{cursor:not-allowed}
    <div class="card codebig"><span class="lbl">部屋コード</span><div class="tiles" id="tiles"></div><p class="note" style="color:#141414;font-weight:700">招待メッセージを送るか、このコードを伝えよう。トップ画面で入力すると参加できます。</p><button class="btn" id="copyBig" style="margin-top:16px">招待メッセージをコピー</button></div>
    <div class="card settings" id="lobbySet">
     <h2>ルール</h2>
+    <div><span class="lbl">対戦の形</span><div class="segs" id="modeSeg"><button data-v="team">チーム戦</button><button data-v="solo">個人戦</button></div>
+     <div id="needWrap" style="margin-top:10px"><label class="lbl" for="needSel">回答者チームの勝利条件</label><select class="field" id="needSel"><option value="0">過半数が正解したら勝ち（おすすめ）</option><option value="1">1人でも正解したら勝ち</option><option value="2">2人正解で勝ち</option><option value="3">3人正解で勝ち</option><option value="4">4人正解で勝ち</option><option value="5">5人正解で勝ち</option><option value="6">6人正解で勝ち</option><option value="99">全員正解で勝ち</option></select></div>
+     <p class="note" style="margin-top:6px" id="modeNote"></p></div>
     <div><span class="lbl">1ラウンドの質問数</span><div class="segs" id="maxSeg"><button data-v="10">10問</button><button data-v="20">20問</button><button data-v="30">30問</button></div></div>
     <div><span class="lbl">お手つき（外していい回数）</span><div class="segs" id="missSeg"><button data-v="1">1回</button><button data-v="2">2回</button><button data-v="3">3回</button><button data-v="0">制限なし</button></div>
      <p class="note" style="margin-top:6px" id="missNote"></p></div>
@@ -245,6 +248,9 @@ button:disabled{cursor:not-allowed}
 .lamp.yes{background:var(--yes)}.lamp.no{background:var(--no)}.lamp.part{background:var(--part)}.lamp.unk{background:var(--unk)}
 .lamp.pend{animation:blink .9s infinite alternate}
 @keyframes blink{to{background:var(--y)}}
+.teamp{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:8px 12px}
+.tpl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800}.tpl b{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-size:18px;font-weight:400}
+.tpips{display:flex;gap:6px;margin-top:6px}.tpips i{flex:1;height:12px;border-radius:6px;background:var(--soft);border:2px solid var(--edge)}.tpips i.on{background:var(--y)}
 .who{padding:16px 14px 14px}
 .who h3{font-size:16px;margin:0 6px 8px;display:flex;justify-content:space-between}
 .who h3 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:12px;color:var(--sub);font-weight:800}
@@ -269,6 +275,7 @@ button:disabled{cursor:not-allowed}
     </div></div>
     <div class="cnt"><div class="big" id="remBig"></div><div class="catt" id="catTxt"></div></div>
     <div class="lamps" id="lamps" aria-hidden="true"></div>
+    <div class="teamp hide" id="teamP"><div class="tpl"><span>回答者チームの正解</span><b id="teamTxt"></b></div><div class="tpips" id="teamPips"></div></div>
    </div>
    <div class="card who" id="who"><h3>プレイヤー <small>点数</small></h3><div id="plRows"></div>
      <button class="btn ghost sm hide" id="skipBtn" style="width:100%;margin-top:10px">いまの人をとばす</button><button class="btn ghost sm hide" id="lockBtn" style="width:100%;margin-top:8px"></button></div>
@@ -312,6 +319,7 @@ button:disabled{cursor:not-allowed}
     <div class="mode" role="group" aria-label="送る種類"><button id="mQ" aria-pressed="true">質問する <small id="mQs"></small></button><button id="mA" class="a" aria-pressed="false">答える <small id="mAs"></small></button></div>
     <div class="chips" id="chips" aria-label="よくある質問"></div>
     <div class="inrow"><input class="field" id="askIn" maxlength="80" placeholder="それは生き物ですか？" enterkeyhint="send" autocomplete="off"><button class="btn y" id="askBtn">送る</button></div>
+    <button class="btn ghost sm hide" id="passBtn">パスして次の人に質問権をゆずる</button>
     <div class="mine hide" id="mine"></div>
     <p class="note" id="askNote"></p>
    </div>
@@ -544,10 +552,10 @@ const ID_=v=>typeof v==='string'&&/^[A-Za-z0-9_.:@+~-]{1,80}$/.test(v)?v:'';
 function cleanRoom(r){r=r&&typeof r==='object'?r:{};const sc={};
   if(r.scores&&typeof r.scores==='object')for(const k of Object.keys(r.scores).slice(0,60))if(ID_(k))sc[k]=N_(r.scores[k],0,9999,0);
   return {owner:ID_(r.owner),host:ID_(r.host),round:N_(r.round,0,9999,0),skip:N_(r.skip,0,99999,0),status:ONE(r.status,['lobby','setup','playing','over'])||'lobby',
-    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup'])||'',scores:sc,lock:r.lock===true,qTime:(t=>t>=10?t:0)(N_(r.qTime,0,300,0)),turnKey:S_(r.turnKey,60),turnEnd:N_(r.turnEnd,0,1e15,0),openAns:S_(r.openAns,30)}}
+    maxQ:[10,20,30].includes(+r.maxQ)?+r.maxQ:20,missMax:N_(r.missMax,0,3,2),category:S_(r.category,20),reveal:S_(r.reveal,30),endReason:ONE(r.endReason,['all','close','giveup','win','lose'])||'',scores:sc,lock:r.lock===true,mode:r.mode==='solo'?'solo':(r.mode==='team'?'team':'solo'),need:N_(r.need,0,99,0),qTime:(t=>t>=10?t:0)(N_(r.qTime,0,300,0)),turnKey:S_(r.turnKey,60),turnEnd:N_(r.turnEnd,0,1e15,0),openAns:S_(r.openAns,30)}}
 const cleanQ=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,80),ans:ONE(d.ans,['yes','no','part','unk']),note:S_(d.note,60),at:N_(d.at,0,1e15,0)});
 const cleanG=(d,id)=>({id:ID_(id),round:N_(d.round,0,9999,0),by:ID_(d.by),text:S_(d.text,40),res:ONE(d.res,['ok','ng']),at:N_(d.at,0,1e15,0)});
-const cleanR=d=>({round:N_(d.round,0,9999,0),host:ID_(d.host),answer:S_(d.answer,30),category:S_(d.category,20),endReason:ONE(d.endReason,['all','close','giveup'])||''});
+const cleanR=d=>({round:N_(d.round,0,9999,0),host:ID_(d.host),answer:S_(d.answer,30),category:S_(d.category,20),endReason:ONE(d.endReason,['all','close','giveup','win','lose'])||''});
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let db=null,uid=null;const canWrite=true;
@@ -606,6 +614,8 @@ function allowed(u,op){
     if(op.k!=='update')return false;
     const keys=Object.keys(op.d);
     if(u===r.owner||u===r.host)return true;
+    /* 自分の番の人は「パス」で番を次に回せる */
+    if(r.status==='playing'&&keys.every(k=>k==='skip'||k==='updatedAt')&&op.d.skip===(r.skip||0)+1){try{return stateOf().turn===u}catch(e){return false}}
     return r.status==='over'&&keys.every(k=>['host','round','status','skip','category','reveal','endReason','updatedAt','openAns','turnKey','turnEnd'].includes(k))&&op.d.host===u&&op.d.status==='setup';
   }
   if(parts.length!==4)return false;
@@ -720,7 +730,7 @@ function lostHost(){
 function rejoinPlayer(c){const ref=db.doc(`rooms/${c}/players/${uid}`);ref.get().then(p=>ref.set({name:me.name,av:me.av,online:true,at:p.exists?(p.data().at||Date.now()):Date.now()})).catch(()=>{})}
 
 let me=store.get('yn-me')||{name:'',av:Math.floor(Math.random()*12)};
-let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='なんでも',maxSel=20,missSel=2,qTimeSel=0,openSel=false,timerWrite='',timerFire='',curT={key:'',on:false},peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
+let code=null,room=null,P={},order=[],qs=[],gs=[],rounds={},secret='',secretFor='',subs=[],busy=false,mode='q',cat='なんでも',maxSel=20,missSel=2,qTimeSel=0,openSel=false,modeSel='team',needSel=0,timerWrite='',timerFire='',curT={key:'',on:false},peek=false,endHidden=false,seen=new Set(),loaded=false,lastEndKey='',lastTurnMe=false,lastPend='';
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function banner(t){$('bannerTxt').textContent=t||'';$('banner').classList.toggle('hide',!t)}
@@ -830,12 +840,16 @@ function stateOf(){
   const active=onlineP.filter(p=>!per[p].ok&&!per[p].out);
   const used=list.length,pendQ=list.find(q=>!q.ans),pendG=G.filter(g=>!g.res);
   const turn=active.length?active[(used+(room.skip||0))%active.length]:null;
-  return {list,G,max,missMax,everyone,players,per,active,used,left:Math.max(0,max-used),pendQ,pendG,turn,okOrder};
+  const team=room.mode==='team',np=players.length,target=team?Math.max(1,Math.min(np||1,room.need?room.need:Math.floor(np/2)+1)):0;
+  return {list,G,max,missMax,everyone,players,per,active,used,left:Math.max(0,max-used),pendQ,pendG,turn,okOrder,team,target};
 }
 
 /* ---------- lobby ---------- */
 $('maxSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){maxSel=+b.dataset.v;render()}});
 $('missSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){missSel=+b.dataset.v;render()}});
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;modeSel=b.dataset.v;render()});
+$('needSel').addEventListener('change',()=>{needSel=+$('needSel').value;render()});
+$('passBtn').addEventListener('click',()=>{if(busy||!room)return;busy=true;upd({skip:(room.skip||0)+1}).then(()=>toast('質問権をゆずりました')).catch(()=>toast('パスできませんでした')).finally(()=>{busy=false;render()})});
 $('qtSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;qTimeSel=+b.dataset.v;$('qTimeIn').value=qTimeSel||'';render()});
 $('qTimeIn').addEventListener('input',()=>{const v=Math.floor(+$('qTimeIn').value);qTimeSel=v>=10?Math.min(300,v):0;render()});
 $('qTimeIn').addEventListener('change',()=>{$('qTimeIn').value=qTimeSel||''});
@@ -844,7 +858,7 @@ function renderOpen(){for(const b of $('openSeg').children)b.setAttribute('aria-
 renderOpen();
 $('startBtn').addEventListener('click',async()=>{
   if(busy)return;busy=true;
-  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,qTime:qTimeSel,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('はじめられませんでした')}
+  try{await upd({status:'setup',host:$('firstHost').value||uid,round:1,skip:0,maxQ:maxSel,missMax:missSel,qTime:qTimeSel,mode:modeSel,need:needSel,category:'',reveal:'',endReason:'',openAns:'',turnKey:'',turnEnd:0})}catch(e){toast('はじめられませんでした')}
   busy=false;
 });
 
@@ -892,10 +906,13 @@ async function judge(a){
       await db.doc(`rooms/${code}/qs/${it.id}`).update({ans:a,note});$('noteIn').value='';
     }else{
       await db.doc(`rooms/${code}/gs/${it.id}`).update({res:a});
-      if(a==='ok'){const rank=S.okOrder.length;const pts=PTS[Math.min(rank,2)];await upd({scores:{[it.by]:((room.scores||{})[it.by]||0)+pts}})}
+      if(a==='ok'&&!S.team){const rank=S.okOrder.length;const pts=PTS[Math.min(rank,2)];await upd({scores:{[it.by]:((room.scores||{})[it.by]||0)+pts}})}
       /* 全員が正解か脱落したら終わり */
       const S2=stateOf();const remain=S2.players.filter(p=>!S2.per[p].ok&&!S2.per[p].out);
-      if(S2.players.length&&!remain.length&&!S2.pendG.length)await endRound('all');
+      if(S2.team){const ok=S2.okOrder.length,pendOthers=S2.pendG.length;
+        if(ok>=S2.target)await endRound('win');
+        else if(ok+remain.length<S2.target&&!pendOthers)await endRound('lose');}
+      else if(S2.players.length&&!remain.length&&!S2.pendG.length)await endRound('all');
     }
   }catch(e){toast('保存できませんでした')}
   busy=false;render();
@@ -903,7 +920,11 @@ async function judge(a){
 async function endRound(reason){
   const S=stateOf();const fails=S.players.filter(p=>!S.per[p].ok).length;
   const o={status:'over',reveal:secret||'？',endReason:reason};
-  if(reason!=='giveup'&&fails)o.scores={[room.host]:((room.scores||{})[room.host]||0)+fails};
+  if(S.team){if(reason==='close')o.endReason=reason='lose';const sc={};
+    if(reason==='win')for(const p of S.players)sc[p]=((room.scores||{})[p]||0)+1;
+    else if(reason==='lose')sc[room.host]=((room.scores||{})[room.host]||0)+Math.max(1,S.target);
+    if(Object.keys(sc).length)o.scores=sc}
+  else if(reason!=='giveup'&&fails)o.scores={[room.host]:((room.scores||{})[room.host]||0)+fails};
   await upd(o);
   db.doc(`rooms/${code}/rounds/${room.round}`).set({round:room.round,host:room.host,answer:secret,category:room.category||'',endReason:reason,at:Date.now()}).catch(()=>{});
 }
@@ -964,6 +985,8 @@ function render(){
     if(p!==room.host&&!s.ok&&!s.out&&S.missMax>0&&st!=='setup')tags.push(`<span class="tg m">お手つき ${s.miss}/${S.missMax}</span>`);
     if(p!==room.host&&!s.ok&&S.missMax===0&&s.miss)tags.push(`<span class="tg m">お手つき ${s.miss}</span>`);
     return `<div class="prow ${isT?'turn':''} ${s.out?'out':''}">${avBox(p)}<div><div class="n">${esc(pName(p))}${p===uid?'（自分）':''}</div><div class="r">${tags.join('')}</div></div><div class="pt">${scores[p]||0}</div></div>`}).join('');
+  $('teamP').classList.toggle('hide',!S.team||st==='setup');
+  if(S.team){$('teamTxt').textContent=`${S.okOrder.length} / ${S.target}人`;$('teamPips').innerHTML=Array.from({length:S.target},(_,i)=>`<i class="${i<S.okOrder.length?'on':''}"></i>`).join('')}
   $('lockBtn').classList.toggle('hide',!net.isHost);$('lockBtn').textContent=room.lock?'途中参加：締め切り中（押すと受付）':'途中参加：受付中（押すと締め切り）';
   $('skipBtn').classList.toggle('hide',!(isHost&&st==='playing'&&!S.pendQ&&S.active.length>1&&S.left>0));
   /* 自分の状況 */
@@ -1011,13 +1034,14 @@ function render(){
     $('askIn').disabled=!ok||!canWrite;$('askBtn').disabled=!ok||!canWrite||busy;
     $('askBtn').textContent=mode==='q'?'送る':'答える';
     $('askNote').textContent=!canWrite?'このページで遊ぶには編集できる権限が必要です':mode==='q'?(canAsk?`のこり${S.left}問。はい・いいえで答えられる質問を`:S.left===0?'質問は使い切りました。「答える」から回答できます':S.pendQ?'返事を待っています':(S.turn?pName(S.turn)+'の番です。':'')+'答えはいつでも送れます'):(mine.pend?'判定を待っています…':'回答はほかの人には見えません。外れるとお手つき');
+    $('passBtn').classList.toggle('hide',!canAsk||S.active.length<2);
     $('mine').classList.toggle('hide',!mine.mine.length);
     $('mine').innerHTML='<span>自分の回答：</span>'+mine.mine.map(g=>`<span class="g ${g.res||'wait'}">${esc(g.text)}${g.res?'':'（判定待ち）'}</span>`).join('');
   }
   const ms=st==='playing'&&!isHost&&(mine.ok||mine.out);
   $('myState').classList.toggle('hide',!ms);
   if(ms){$('myStateIc').textContent=mine.ok?'★':'✕';$('myStateIc').style.background=mine.ok?'var(--y)':'var(--no)';$('myStateIc').style.color=mine.ok?'#141414':'#fff';
-    $('myStateH').textContent=mine.ok?`正解！ +${PTS[Math.min(mine.rank,2)]}点`:'脱落しました';$('myStateP').textContent=mine.ok?'ラウンドが終わるまで、ほかの人の質問を見守りましょう':'お手つきの上限に達しました。答えはラウンドの最後に公開されます'}
+    $('myStateH').textContent=mine.ok?(S.team?`正解！ チームの勝利まであと${Math.max(0,S.target-S.okOrder.length)}人`:`正解！ +${PTS[Math.min(mine.rank,2)]}点`):'脱落しました';$('myStateP').textContent=mine.ok?'ラウンドが終わるまで、ほかの人の質問を見守りましょう':'お手つきの上限に達しました。答えはラウンドの最後に公開されます'}
   /* 出題者のコントローラー */
   const items=st==='playing'&&isHost?nextItem(S):[],it=items[0];
   $('ctrl').classList.toggle('hide',!it);
@@ -1055,6 +1079,10 @@ function renderLobby(everyone,isOwner){
   $('lobbySet').classList.toggle('hide',!isOwner);$('lobbyWait').classList.toggle('hide',isOwner);
   for(const b of $('maxSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===maxSel);
   for(const b of $('missSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===missSel);
+  for(const b of $('modeSeg').children)b.setAttribute('aria-pressed',b.dataset.v===modeSel);
+  $('needWrap').classList.toggle('hide',modeSel!=='team');$('needSel').value=String(needSel);
+  {const np=Math.max(0,everyone.length-1),t=Math.max(1,Math.min(np||1,needSel?needSel:Math.floor(np/2)+1));
+   $('modeNote').textContent=modeSel==='team'?`出題者1人 vs 回答者${np}人。回答者が${t}人正解したら回答者チームの勝ち、それまでに質問がなくなったら出題者の勝ち。`:'1人ずつの早当て勝負。早く当てた人ほど高得点。'}
   for(const b of $('qtSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===qTimeSel);
   $('qTimeNote').textContent=qTimeSel?`1人${qTimeSel}秒以内に質問。時間切れになると次の人の番になります。`:'制限時間なし。10〜300秒で入力できます。';
   $('missNote').textContent=missSel?`回答を${missSel}回外すと、そのラウンドは脱落です。`:'何回外しても脱落しません。';
@@ -1089,12 +1117,12 @@ function renderEnd(S,everyone,isHost,isOwner,ended,scores){
   $('endWrap').classList.toggle('hide',endHidden);$('reopenEnd').classList.toggle('hide',!endHidden);
   $('endKick').textContent='ラウンド '+room.round+' おわり';
   const n=S.okOrder.length;
-  $('endH').textContent=room.endReason==='giveup'?'答えが公開されました':n===0?'だれも当てられず！':n===S.players.length?'全員正解！':`${n}人が正解！`;
+  $('endH').textContent=S.team&&room.endReason!=='giveup'?(room.endReason==='win'?'回答者チームの勝ち！':'出題者の勝ち！'):room.endReason==='giveup'?'答えが公開されました':n===0?'だれも当てられず！':n===S.players.length?'全員正解！':`${n}人が正解！`;
   $('endAns').textContent=room.reveal||'？';
   $('endRes').innerHTML=[...S.players].sort((a,b)=>(S.per[a].ok?S.per[a].rank:99)-(S.per[b].ok?S.per[b].rank:99)).map(p=>{const s=S.per[p];const gl=s.mine.map(g=>g.text).join('、');
-    const pts=s.ok?'+'+PTS[Math.min(s.rank,2)]:'';
+    const pts=S.team?(room.endReason==='win'?'+1':''):s.ok?'+'+PTS[Math.min(s.rank,2)]:'';
     return `<div class="rrow ${s.ok?'ok':''}">${avBox(p)}<div class="n">${esc(pName(p))}<small>${s.ok?`${s.rank+1}番目に正解`:s.out?'脱落':'正解ならず'}${gl?'　回答：'+esc(gl):''}</small></div><span class="p">${pts}</span></div>`}).join('')+
-    (room.endReason!=='giveup'?`<div class="rrow">${avBox(room.host)}<div class="n">${esc(pName(room.host))}<small>出題者（当てられなかった人の数だけ得点）</small></div><span class="p">${S.players.length-n?'+'+(S.players.length-n):''}</span></div>`:'');
+    (room.endReason!=='giveup'?`<div class="rrow">${avBox(room.host)}<div class="n">${esc(pName(room.host))}<small>${S.team?'出題者（守り切ったら勝利条件の人数ぶん得点）':'出題者（当てられなかった人の数だけ得点）'}</small></div><span class="p">${S.team?(room.endReason==='lose'?'+'+S.target:''):(S.players.length-n?'+'+(S.players.length-n):'')}</span></div>`:'');
   const ranked=[...everyone].sort((a,b)=>(scores[b]||0)-(scores[a]||0)),top=Math.max(0,...ranked.map(p=>scores[p]||0));
   $('endScore').innerHTML=ranked.map(p=>`<div class="rrow ${top>0&&(scores[p]||0)===top?'ok':''}">${avBox(p)}<div class="n">${esc(pName(p))}${p===uid?'（自分）':''}</div><span class="p">${scores[p]||0}点</span></div>`).join('');
   const canNext=isHost||isOwner;
